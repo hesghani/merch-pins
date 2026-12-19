@@ -1,7 +1,7 @@
 name: Pinterest feed
 on:
   schedule:
-    - cron: '17 */3 * * *'   # every 3 hours
+    - cron: '17 */3 * * *'   # every 3 hours (UTC)
   workflow_dispatch: {}
   push:
     branches: [main]
