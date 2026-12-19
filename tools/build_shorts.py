@@ -2,9 +2,9 @@
 
 Same source as the Pinterest job (tools/build_pins.py): each image in the public Drive folder "Wink&Grin Pinterest Mockups"
 that matches a LIVE tee on winkandgrin.com becomes one 8-second vertical Short (1080x1920; a non-vertical mockup sits on a
-blurred copy of itself, never stretched). Optional same-name .txt in Drive = the caption. Optional "_music.mp3" in Drive =
-the soundtrack (otherwise silent).
-Each Short is uploaded private with publishAt = the next free daily slot (18:00 UTC = evening UK, afternoon US East).
+blurred copy of itself, never stretched). Optional same-name .txt in Drive = the caption. Soundtracks: "_music-<theme>-*.mp3" files in Drive,
+matched to the tee by theme word (see pick_track); none = silent.
+Each Short is uploaded private with publishAt = the next free slot (15:00, 19:00, 23:00 UTC daily).
 Auth: secret YT_AUTH = base64 JSON {client_id, client_secret, refresh_token} (YouTube upload permission of the channel).
 Already-posted tees are tracked in yt/posted.json AND by the store link in the channel's video descriptions (no duplicates).
 """
@@ -14,7 +14,7 @@ from build_pins import STORE, drive_files, get, match, store_catalog
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 POSTED = os.path.join(ROOT, 'yt', 'posted.json')
-SLOT_HOUR_UTC, MAX_PER_RUN = 18, 3
+SLOT_HOURS_UTC, MAX_PER_RUN = (15, 19, 23), 6  # 3 a day: UK lunch/eve + US East lunch/eve
 TAGS = ['funny shirt', 'graphic tee', 'funny t-shirt', 'gift idea', 'sarcastic shirt', 'winkandgrin']
 
 
@@ -70,13 +70,26 @@ def upload(tok, path, meta):
     return json.loads(r)
 
 
+def pick_track(tracks, text):
+    """Drive tracks are named _music-<theme words>-<anything>.mp3, e.g. _music-cat-kitten-playful.mp3,
+    _music-grumpy-old-dad-oldtimey.mp3, _music-any-quirky1.mp3. A track whose theme word is in the tee's slug/name wins;
+    otherwise a general one (_music-any-*) is picked, rotating by tee so Shorts don't all sound the same."""
+    if not tracks: return None
+    tw = {w for x in re.findall(r'[a-z]+', text.lower()) for w in (x, x.rstrip('s'))}
+    themed = [t for t in tracks if tw & (set(re.findall(r'[a-z]+', t[1].lower()[7:-4])) - {'any', 'mp'})]
+    pool = themed or [t for t in tracks if '-any' in t[1].lower()] or tracks
+    import hashlib
+    return pool[int(hashlib.md5(text.encode()).hexdigest(), 16) % len(pool)]
+
+
 def next_slots(taken, n):
     d = dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=2)
     day, out = d.date(), []
     while len(out) < n:
-        s = dt.datetime(day.year, day.month, day.day, SLOT_HOUR_UTC, tzinfo=dt.timezone.utc)
-        iso = s.strftime('%Y-%m-%dT%H:%M:%SZ')
-        if s > d and iso not in taken: out.append(iso)
+        for h in SLOT_HOURS_UTC:
+            s = dt.datetime(day.year, day.month, day.day, h, tzinfo=dt.timezone.utc)
+            iso = s.strftime('%Y-%m-%dT%H:%M:%SZ')
+            if s > d and iso not in taken and len(out) < n: out.append(iso)
         day += dt.timedelta(days=1)
     return out
 
@@ -89,7 +102,7 @@ def main():
     posted = json.load(open(POSTED)) if os.path.exists(POSTED) else {}
     catalog, files = store_catalog(), drive_files()
     texts = {os.path.splitext(n)[0]: fid for fid, n in files if n.lower().endswith('.txt')}
-    music_id = next((fid for fid, n in files if n.lower() == '_music.mp3'), None)
+    tracks = [(fid, n) for fid, n in files if re.fullmatch(r'_music.*\.mp3', n.lower())]
     todo = []
     for fid, name in files:
         if not re.search(r'\.(png|jpe?g|webp)$', name, re.I): continue
@@ -101,9 +114,6 @@ def main():
     todo = todo[:MAX_PER_RUN]
     slots = next_slots({v['publish_at'] for v in posted.values()}, len(todo))
     with tempfile.TemporaryDirectory() as t:
-        music = None
-        if music_id:
-            music = os.path.join(t, 'music.mp3'); open(music, 'wb').write(get(f'https://drive.google.com/uc?export=download&id={music_id}'))
         for (fid, name, g), when in zip(todo, slots):
             slug, stem = g['slug'], os.path.splitext(name)[0]
             tee = ((g.get('merchProduct') or {}).get('name') or g['name']).strip()
@@ -113,12 +123,15 @@ def main():
             cap = re.sub(r'(?i)shirt link in bio\s*🔗?', '', cap).strip()
             desc = f'{cap}\n\nShop this tee 👉 winkandgrin.com/{slug}\n(Store link is on our channel page.)\n\n#funnyshirt #graphictee #shorts'
             out = os.path.join(t, slug + '.mp4')
+            music, tr = None, pick_track(tracks, f"{slug} {tee}")
+            if tr:
+                music = os.path.join(t, 'm.mp3'); open(music, 'wb').write(get(f'https://drive.google.com/uc?export=download&id={tr[0]}'))
             render(get(f'https://drive.google.com/uc?export=download&id={fid}'), music, out)
             meta = {'snippet': {'title': f'{tee} 😂 #shorts'[:100], 'description': desc[:4900], 'tags': TAGS, 'categoryId': '22',
                                 'defaultLanguage': 'en', 'defaultAudioLanguage': 'en'},
                     'status': {'privacyStatus': 'private', 'publishAt': when, 'selfDeclaredMadeForKids': False}}
             v = upload(tok, out, meta)
-            posted[slug] = {'video_id': v['id'], 'publish_at': when, 'file': name}
+            posted[slug] = {'video_id': v['id'], 'publish_at': when, 'file': name, 'music': tr[1] if tr else None}
             os.makedirs(os.path.dirname(POSTED), exist_ok=True)
             json.dump(posted, open(POSTED, 'w'), indent=1, ensure_ascii=False)
             print(f'uploaded {slug} -> https://youtube.com/shorts/{v["id"]} (goes public {when})')

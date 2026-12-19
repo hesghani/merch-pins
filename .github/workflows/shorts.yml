@@ -1,7 +1,7 @@
 name: YouTube Shorts
 on:
   schedule:
-    - cron: '47 */3 * * *'   # every 3 hours (UTC); each Short is scheduled for the next free 18:00 UTC slot
+    - cron: '47 */3 * * *'   # every 3 hours (UTC); each Short is scheduled for the next free slot (15/19/23 UTC)
   workflow_dispatch: {}
   push:
     branches: [main]
