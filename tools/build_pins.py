@@ -97,7 +97,7 @@ def main():
     texts = {os.path.splitext(n)[0]: fid for fid, n in files if n.lower().endswith('.txt')}
     added, waiting = [], []
     for fid, name in files:
-        if not re.search(r'\.(png|jpe?g|webp)$', name, re.I): continue
+        if name.startswith('_') or not re.search(r'\.(png|jpe?g|webp)$', name, re.I): continue  # '_design__…' = print file for the store, not a post
         g = match(name, catalog)
         if not g: waiting.append(name); continue
         slug = g['slug']
