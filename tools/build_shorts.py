@@ -126,6 +126,8 @@ def main():
             music, tr = None, pick_track(tracks, f"{slug} {tee}")
             if tr:
                 music = os.path.join(t, 'm.mp3'); open(music, 'wb').write(get(f'https://drive.google.com/uc?export=download&id={tr[0]}'))
+            if tr and 'kevinmacleod' in tr[1].lower():  # CC BY 4.0 licence requires this credit
+                desc += '\n\nMusic: "Monkeys Spinning Monkeys" Kevin MacLeod (incompetech.com)\nLicensed under Creative Commons: By Attribution 4.0 http://creativecommons.org/licenses/by/4.0/'
             render(get(f'https://drive.google.com/uc?export=download&id={fid}'), music, out)
             meta = {'snippet': {'title': f'{tee} 😂 #shorts'[:100], 'description': desc[:4900], 'tags': TAGS, 'categoryId': '22',
                                 'defaultLanguage': 'en', 'defaultAudioLanguage': 'en'},
