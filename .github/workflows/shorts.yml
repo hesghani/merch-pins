@@ -1,0 +1,30 @@
+name: YouTube Shorts
+on:
+  schedule:
+    - cron: '47 */3 * * *'   # every 3 hours (UTC); each Short is scheduled for the next free 18:00 UTC slot
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths: ['tools/build_shorts.py', '.github/workflows/shorts.yml']
+permissions:
+  contents: write
+concurrency: repo-writer
+jobs:
+  shorts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q imageio-ffmpeg
+      - name: Make and schedule Shorts
+        env: { YT_AUTH: '${{ secrets.YT_AUTH }}' }
+        run: python tools/build_shorts.py
+      - name: Save what was posted
+        if: always()
+        run: |
+          git config user.name "pins-bot"; git config user.email "pins-bot@users.noreply.github.com"
+          [ -d yt ] && git add yt || true
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          git commit -qm "shorts $(date -u +%F_%H%M)" && git pull -q --rebase && git push -q

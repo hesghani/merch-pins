@@ -9,7 +9,7 @@ on:
 permissions:
   contents: write
   pages: write
-concurrency: pins
+concurrency: repo-writer
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -26,6 +26,6 @@ jobs:
           git config user.name "pins-bot"; git config user.email "pins-bot@users.noreply.github.com"
           git add wg
           if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
-          git commit -qm "pins $(date -u +%F_%H%M)" && git push -q
+          git commit -qm "pins $(date -u +%F_%H%M)" && git pull -q --rebase && git push -q
           curl -s -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
             https://api.github.com/repos/${{ github.repository }}/pages/builds || true
