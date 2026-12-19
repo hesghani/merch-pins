@@ -1,0 +1,28 @@
+name: Pinterest feed
+on:
+  schedule:
+    - cron: '17 */3 * * *'   # every 3 hours
+  workflow_dispatch: {}
+permissions:
+  contents: write
+  pages: write
+concurrency: pins
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q pillow
+      - run: python tools/build_pins.py
+      - name: Publish
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          git config user.name "pins-bot"; git config user.email "pins-bot@users.noreply.github.com"
+          git add wg
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          git commit -qm "pins $(date -u +%F_%H%M)" && git push -q
+          curl -s -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            https://api.github.com/repos/${{ github.repository }}/pages/builds || true
