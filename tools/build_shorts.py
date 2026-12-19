@@ -4,7 +4,7 @@ Same source as the Pinterest job (tools/build_pins.py): each image in the public
 that matches a LIVE tee on winkandgrin.com becomes one 8-second vertical Short (1080x1920; a non-vertical mockup sits on a
 blurred copy of itself, never stretched). Optional same-name .txt in Drive = the caption. Soundtracks: "_music-<theme>-*.mp3" files in Drive,
 matched to the tee by theme word (see pick_track); none = silent.
-Each Short is uploaded private with publishAt = the next free slot (15:00, 19:00, 23:00 UTC daily).
+Each Short is uploaded private with publishAt = the next free hourly slot from 17:00 UTC (same pattern as the IG queue; every new tee gets a Short).
 Auth: secret YT_AUTH = base64 JSON {client_id, client_secret, refresh_token} (YouTube upload permission of the channel).
 Already-posted tees are tracked in yt/posted.json AND by the store link in the channel's video descriptions (no duplicates).
 """
@@ -14,7 +14,7 @@ from build_pins import STORE, drive_files, get, match, store_catalog
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 POSTED = os.path.join(ROOT, 'yt', 'posted.json')
-SLOT_HOURS_UTC, MAX_PER_RUN = (15, 19, 23), 6  # 3 a day: UK lunch/eve + US East lunch/eve
+SLOT_HOURS_UTC, MAX_PER_RUN = tuple(range(17, 24)), 20  # same as the IG queue: every new tee, one per hour from 17:00 UTC
 TAGS = ['funny shirt', 'graphic tee', 'funny t-shirt', 'gift idea', 'sarcastic shirt', 'winkandgrin']
 
 
