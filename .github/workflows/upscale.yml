@@ -1,0 +1,71 @@
+name: Print files (AI upscale to 4500x5400 @300dpi)
+on:
+  schedule:
+    - cron: '*/20 5-13 * * *'   # after ChatGPT's 05:00 UTC run, until the Mac's last listing run
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths: ['tools/upscale.py', '.github/workflows/upscale.yml']
+permissions:
+  contents: write
+concurrency: print-files
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { jobs: '${{ steps.m.outputs.jobs }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - run: if git fetch -q origin prints; then git worktree add -q prints-branch origin/prints; else mkdir -p prints-branch; fi
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - id: m
+        run: python tools/upscale.py --matrix
+  upscale:
+    needs: plan
+    if: needs.plan.outputs.jobs != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix: { d: '${{ fromJson(needs.plan.outputs.jobs) }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - uses: actions/cache@v4
+        with: { path: RealESRGAN_x4plus_anime_6B.pth, key: esrgan-anime-6b }
+      - run: |
+          pip install -q torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          pip install -q spandrel pillow numpy
+          [ -f RealESRGAN_x4plus_anime_6B.pth ] || curl -sL -o RealESRGAN_x4plus_anime_6B.pth https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.2.4/RealESRGAN_x4plus_anime_6B.pth
+      - run: python tools/upscale.py --one '${{ matrix.d.c }}' '${{ matrix.d.fid }}'
+      - uses: actions/upload-artifact@v4
+        with: { name: 'print-${{ matrix.d.c }}', path: 'out/*.png', retention-days: 1 }
+  publish:
+    needs: upscale
+    if: always() && needs.upscale.result != 'skipped'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: if git fetch -q origin prints; then git worktree add -q prints-branch origin/prints; else mkdir -p prints-branch; fi
+      - uses: actions/download-artifact@v4
+        with: { path: out, merge-multiple: true }
+      - name: Publish on branch prints (keeps the last 10 days only)
+        run: |
+          ls out/*.png >/dev/null 2>&1 || { echo "nothing made"; exit 0; }
+          cp out/*.png prints-branch/ && cd prints-branch
+          python3 - <<'PY'
+          import json, os, datetime as dt
+          idx = json.load(open('index.json')) if os.path.exists('index.json') else {}
+          today = dt.date.today()
+          for f in os.listdir('../out'):
+              if f.endswith('.png'): idx[f] = today.isoformat()
+          for f, d in list(idx.items()):
+              if (today - dt.date.fromisoformat(d)).days > 10:
+                  idx.pop(f); os.path.exists(f) and os.remove(f)
+          json.dump(idx, open('index.json', 'w'), indent=1)
+          PY
+          rm -f .git && git init -q -b prints && git config user.name "prints-bot" && git config user.email "prints-bot@users.noreply.github.com"
+          git add -A && git commit -qm "print files $(date -u +%F_%H%M)"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" prints
