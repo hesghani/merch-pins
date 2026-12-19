@@ -87,8 +87,13 @@ def main():
     os.makedirs(WG, exist_ok=True)
     items = json.load(open(ITEMS)) if os.path.exists(ITEMS) else []
     pinned = {i['link'].rstrip('/').rsplit('/', 1)[-1].lower() for i in items}
-    catalog = store_catalog()
-    files = drive_files()
+    status = {'run_at': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'), 'errors': []}
+    try: catalog = store_catalog()
+    except Exception as ex: catalog = []; status['errors'].append(f'store API: {ex}')
+    try: files = drive_files()
+    except Exception as ex:
+        files = []
+        status['errors'].append('Drive folder not shared "anyone with the link" (401)' if '401' in str(ex) else f'Drive: {ex}')
     texts = {os.path.splitext(n)[0]: fid for fid, n in files if n.lower().endswith('.txt')}
     added, waiting = [], []
     for fid, name in files:
@@ -98,7 +103,8 @@ def main():
         slug = g['slug']
         if slug.lower() in pinned: continue
         from PIL import Image
-        im = Image.open(io.BytesIO(get(f'https://drive.google.com/uc?export=download&id={fid}'))).convert('RGB')
+        try: im = Image.open(io.BytesIO(get(f'https://drive.google.com/uc?export=download&id={fid}'))).convert('RGB')
+        except Exception as ex: status['errors'].append(f'download {name}: {ex}'); continue
         im.thumbnail((1500, 2250)); im.save(f'{WG}/{slug}.jpg', 'JPEG', quality=88)
         stem = os.path.splitext(name)[0]
         desc = get(f'https://drive.google.com/uc?export=download&id={texts[stem]}').decode('utf-8', 'replace') \
@@ -128,8 +134,9 @@ def main():
                    f'<media:content url="{img}" medium="image" type="image/jpeg"/></item>')
     rss.append('</channel></rss>')
     open(f'{WG}/feed.xml', 'w').write('\n'.join(rss) + '\n')
-    print(f'store: {len(catalog)} tees | drive: {len(files)} files | new pins: {added or "-"} | feed: {len(items)}')
-    if waiting: print('waiting (no live store tee matched yet):', waiting)
+    status.update(store_tees=len(catalog), drive_files=len(files), new_pins=added, waiting_for_store=waiting, feed_items=len(items))
+    json.dump(status, open(f'{WG}/status.json', 'w'), indent=1, ensure_ascii=False)
+    print(json.dumps(status, indent=1, ensure_ascii=False))
 
 
 if __name__ == '__main__':
