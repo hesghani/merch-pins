@@ -71,8 +71,9 @@ def match(name, catalog):
     """Store group for a mockup name, or None. Explicit '__slug' wins; else best word overlap (>= 2 words, >= 60%)."""
     stem = os.path.splitext(name)[0]
     if '__' in stem:
-        slug = stem.rsplit('__', 1)[1].strip()
-        return next((g for g in catalog if g['slug'].lower() == slug.lower()), None)
+        slug = stem.rsplit('__', 1)[1].strip().lower()
+        return next((g for g in catalog if g['slug'].lower() == slug), None) or next(  # Mayzing adds -1 when a URL is taken
+            (g for g in catalog if re.fullmatch(re.escape(slug) + r'-\d+', g['slug'].lower())), None)
     mw, best, score = words(stem), None, 0
     for g in catalog:
         gw = words(f"{g['name']} {g['slug']} {(g.get('merchProduct') or {}).get('name', '')}")
