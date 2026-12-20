@@ -1,7 +1,7 @@
 name: Print files (AI upscale to 4500x5400 @300dpi)
 on:
   schedule:
-    - cron: '*/20 5-13 * * *'   # after ChatGPT's 05:00 UTC run, until the Mac's last listing run
+    - cron: '*/20 5-15 * * *'   # after ChatGPT's 05:00 UTC run; also redoes designs the owner edits in Drive
   workflow_dispatch: {}
   push:
     branches: [main]
@@ -41,7 +41,7 @@ jobs:
           [ -f RealESRGAN_x4plus_anime_6B.pth ] || curl -sL -o RealESRGAN_x4plus_anime_6B.pth https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.2.4/RealESRGAN_x4plus_anime_6B.pth
       - run: python tools/upscale.py --one '${{ matrix.d.c }}' '${{ matrix.d.fid }}'
       - uses: actions/upload-artifact@v4
-        with: { name: 'print-${{ matrix.d.c }}', path: 'out/*.png', retention-days: 1 }
+        with: { name: 'print-${{ matrix.d.c }}', path: 'out/*', retention-days: 1 }
   publish:
     needs: upscale
     if: always() && needs.upscale.result != 'skipped'
@@ -59,8 +59,11 @@ jobs:
           import json, os, datetime as dt
           idx = json.load(open('index.json')) if os.path.exists('index.json') else {}
           today = dt.date.today()
+          src = json.load(open('src.json')) if os.path.exists('src.json') else {}
           for f in os.listdir('../out'):
               if f.endswith('.png'): idx[f] = today.isoformat()
+              if f.endswith('.sha'): src[f[:-4]] = open('../out/' + f).read().strip()  # Drive source hash: a changed design gets redone
+          json.dump(src, open('src.json', 'w'), indent=1)
           for f, d in list(idx.items()):
               if (today - dt.date.fromisoformat(d)).days > 10:
                   idx.pop(f); os.path.exists(f) and os.remove(f)

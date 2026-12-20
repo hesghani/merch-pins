@@ -1,6 +1,7 @@
 """Cloud print files for Mayzing: 4500x5400 px, 300 dpi, transparent PNG. Runs on GitHub Actions (.github/workflows/upscale.yml).
 
-For every ChatGPT design `_design__<campaign>.png` in the public Drive folder that has no print file yet, it AI-upscales it 4x with Real-ESRGAN (realesrgan-x4plus-anime, the same model the Amazon Merch
+For every ChatGPT design `_design__<campaign>.png` in the public Drive folder that has no print file yet, or whose Drive
+file changed since its print was made (sha256 of the source kept in prints-branch/src.json; the owner edits designs), it AI-upscales it 4x with Real-ESRGAN (realesrgan-x4plus-anime, the same model the Amazon Merch
 pipeline used: it rebuilds edges, a plain resize makes grainy prints), alpha included, then fits the art onto a
 4500x5400 transparent canvas (top-centred, 1% side margin), makes the art solid (alpha >= 250 -> 255, <= 5 -> 0) and saves
 it at 300 dpi to out/<campaign>.png. The workflow (one job per design, in parallel) publishes out/ on the branch `prints`
@@ -10,7 +11,7 @@ those files to Mayzing as they are.
   python3 upscale_cloud.py                   # make them
   python3 upscale_cloud.py --test in.png     # upscale one local file to out/test.png
 """
-import datetime as dt, io, json, os, re, sys
+import datetime as dt, hashlib, io, json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 OUT, DONE = os.path.join(HERE, '..', 'out'), os.path.join(HERE, '..', 'prints-branch')  # DONE = checkout of branch `prints`
@@ -18,12 +19,19 @@ W, H, MARGIN = 4500, 5400, 0.01
 MODEL = os.environ.get('ESRGAN_MODEL', os.path.join(HERE, '..', 'RealESRGAN_x4plus_anime_6B.pth'))
 
 
+def sha(b): return hashlib.sha256(b).hexdigest()[:16]
+
+
 def todo():
-    from build_pins import drive_files
+    from build_pins import drive_files, get
+    src = json.load(open(os.path.join(DONE, 'src.json'))) if os.path.exists(os.path.join(DONE, 'src.json')) else {}
     out = []
     for fid, n in drive_files():
         m = re.fullmatch(r'_design__(.+)\.png', n, re.I)
-        if m and not os.path.exists(os.path.join(DONE, m.group(1).lower() + '.png')): out.append((m.group(1).lower(), fid))
+        if not m: continue
+        c = m.group(1).lower()
+        if not os.path.exists(os.path.join(DONE, c + '.png')) or src.get(c) != sha(get(f'https://drive.google.com/uc?export=download&id={fid}')):
+            out.append((c, fid))
     return out
 
 
@@ -79,7 +87,9 @@ if __name__ == '__main__':
     elif '--one' in sys.argv:
         from build_pins import get
         c, fid = sys.argv[sys.argv.index('--one') + 1:sys.argv.index('--one') + 3]
-        make_print(get(f'https://drive.google.com/uc?export=download&id={fid}'), os.path.join(OUT, c + '.png'), load_model())
+        b = get(f'https://drive.google.com/uc?export=download&id={fid}')
+        make_print(b, os.path.join(OUT, c + '.png'), load_model())
+        open(os.path.join(OUT, c + '.sha'), 'w').write(sha(b))  # publish step records it in src.json
     elif '--test' in sys.argv:
         make_print(open(sys.argv[sys.argv.index('--test') + 1], 'rb').read(), os.path.join(OUT, 'test.png'), load_model())
     else:
