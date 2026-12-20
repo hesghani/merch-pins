@@ -2,9 +2,7 @@ name: YouTube Shorts
 on:
   schedule:
     - cron: '47 */3 * * *'   # every 3 hours (UTC); each Short is scheduled for the next free hourly slot 16:00-21:00 UTC, like IG
-  workflow_dispatch:
-    inputs:
-      publish_now: { description: 'Video ids to make public now (space separated); empty = normal run', type: string, default: '' }
+  workflow_dispatch: {}
   push:
     branches: [main]
     paths: ['tools/build_shorts.py', '.github/workflows/shorts.yml']
@@ -21,7 +19,7 @@ jobs:
         with: { python-version: '3.12' }
       - run: pip install -q imageio-ffmpeg
       - name: Make and schedule Shorts
-        env: { YT_AUTH: '${{ secrets.YT_AUTH }}', PUBLISH_NOW: '${{ inputs.publish_now }}' }
+        env: { YT_AUTH: '${{ secrets.YT_AUTH }}' }
         run: python tools/build_shorts.py
       - name: Save what was posted
         if: always()

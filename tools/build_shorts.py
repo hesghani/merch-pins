@@ -86,8 +86,8 @@ def next_slots(taken, n):
     d = dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=20)  # YouTube needs publishAt in the future; 2 h pushed same-day Shorts to tomorrow
     day, out = d.date(), []
     while len(out) < n:
-        for h in SLOT_HOURS_UTC:
-            s = dt.datetime(day.year, day.month, day.day, h, tzinfo=dt.timezone.utc)
+        for h, mi in [(h, m) for h in SLOT_HOURS_UTC for m in (0, 30)]:  # half-hour slots: a missed day's Shorts catch up fast
+            s = dt.datetime(day.year, day.month, day.day, h, mi, tzinfo=dt.timezone.utc)
             iso = s.strftime('%Y-%m-%dT%H:%M:%SZ')
             if s > d and iso not in taken and len(out) < n: out.append(iso)
         day += dt.timedelta(days=1)
@@ -140,17 +140,5 @@ def main():
     print(f'store {len(catalog)} tees | drive {len(files)} files | new shorts {len(todo)}')
 
 
-def publish_now(ids):
-    """Make scheduled Shorts public right away (owner: 'do it now' when the day's slots were missed)."""
-    tok = token()
-    for vid in ids:
-        body = json.dumps({'id': vid, 'status': {'privacyStatus': 'public', 'selfDeclaredMadeForKids': False}}).encode()
-        req = urllib.request.Request('https://www.googleapis.com/youtube/v3/videos?part=status', body, method='PUT',
-                                     headers={'Authorization': 'Bearer ' + tok, 'Content-Type': 'application/json'})
-        print('public now:', vid, json.loads(urllib.request.urlopen(req, timeout=60).read())['status']['privacyStatus'])
-
-
 if __name__ == '__main__':
-    if os.environ.get('PUBLISH_NOW'):
-        publish_now(os.environ['PUBLISH_NOW'].replace(',', ' ').split()); sys.exit()
     main()
