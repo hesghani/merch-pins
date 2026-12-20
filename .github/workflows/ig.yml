@@ -1,0 +1,39 @@
+name: Instagram reels
+# One long job each evening: checks every 5 min from its start until 02:00 UTC and posts each due reel (tools/ig_cloud.py:
+# one per check, 40 min apart, slots 16:00-21:00 UTC, overdue ones up to 10 h late). Lives in this PUBLIC repo because
+# GitHub's timers barely fired on the private pod-ads repo. Several start times: GitHub skips some; extra starts just queue.
+on:
+  schedule:
+    - cron: '50 15 * * *'
+    - cron: '20 16 * * *'
+    - cron: '50 17 * * *'
+    - cron: '50 19 * * *'
+    - cron: '50 21 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run: { description: 'Dry run (render, post nothing, one check)', type: boolean, default: false }
+permissions:
+  contents: write
+concurrency: { group: ig-poster, cancel-in-progress: false }
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q imageio-ffmpeg
+      - name: Post due reels until 02:00 UTC
+        env: { FB_ACCESS_TOKEN: '${{ secrets.FB_ACCESS_TOKEN }}' }
+        run: |
+          git config user.name "ig-bot"; git config user.email "ig-bot@users.noreply.github.com"
+          if [ "${{ inputs.dry_run }}" = "true" ]; then python tools/ig_cloud.py --dry-run; exit 0; fi
+          end=$(( $(date +%s) + 340*60 ))
+          while [ $(date +%s) -lt $end ]; do
+            h=$(date -u +%H); [ "$h" -ge 2 ] && [ "$h" -lt 15 ] && { echo "outside 15:00-02:00 UTC, done"; break; }
+            python tools/ig_cloud.py || echo "check failed, retrying in 5 min"
+            git add ig/posted.json ig/status.txt 2>/dev/null
+            if ! git diff --cached --quiet; then git commit -qm "ig posted $(date -u +%F_%H%M)" && git pull -q --rebase && git push -q; fi
+            sleep 300
+          done
