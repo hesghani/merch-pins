@@ -23,13 +23,16 @@ def sha(b): return hashlib.sha256(b).hexdigest()[:16]
 
 
 def todo():
+    """(campaign, Drive id) of designs that need a print file. The owner's own print `_design__<c>_merch.png` (already
+    4500x5400) wins over ChatGPT's `_design__<c>.png`: it is copied as-is, never AI-upscaled again."""
     from build_pins import drive_files, get
     src = json.load(open(os.path.join(DONE, 'src.json'))) if os.path.exists(os.path.join(DONE, 'src.json')) else {}
-    out = []
+    pick = {}
     for fid, n in drive_files():
-        m = re.fullmatch(r'_design__(.+)\.png', n, re.I)
-        if not m: continue
-        c = m.group(1).lower()
+        m = re.fullmatch(r'_design__(.+?)(_merch)?\.png', n, re.I)
+        if m and (m.group(2) or m.group(1).lower() not in pick): pick[m.group(1).lower()] = fid
+    out = []
+    for c, fid in sorted(pick.items()):
         if not os.path.exists(os.path.join(DONE, c + '.png')) or src.get(c) != sha(get(f'https://drive.google.com/uc?export=download&id={fid}')):
             out.append((c, fid))
     return out
@@ -55,6 +58,10 @@ def make_print(png_bytes, dest, model):
     import numpy as np
     from PIL import Image
     im = Image.open(io.BytesIO(png_bytes)).convert('RGBA')
+    if im.width >= W:  # already a print file (the owner's own upscale): fit to 4500x5400 @300dpi, no AI pass
+        if im.size != (W, H): im = im.resize((W, round(im.height * W / im.width)), Image.LANCZOS).crop((0, 0, W, H))
+        os.makedirs(os.path.dirname(dest), exist_ok=True); im.save(dest, 'PNG', optimize=True, dpi=(300, 300))
+        print(f'print file {os.path.basename(dest)}: owner file used as-is {im.size}', flush=True); return
     a = np.asarray(im, np.float32) / 255
     rgb = esrgan(model, a[..., :3])
     al = esrgan(model, np.repeat(a[..., 3:4], 3, axis=2)).mean(axis=2, keepdims=True)  # alpha upscaled by the model too
@@ -69,6 +76,11 @@ def make_print(png_bytes, dest, model):
     c.save(dest, 'PNG', optimize=True, dpi=(300, 300))
     print(f'print file {os.path.basename(dest)}: {c.size[0]}x{c.size[1]} @300dpi, art {art.width}x{art.height} '
           f'(from {im.width}x{im.height}, x{s * 4:.2f})', flush=True)
+
+
+def Image_w(b):
+    from PIL import Image
+    return Image.open(io.BytesIO(b)).width
 
 
 def load_model():
@@ -88,7 +100,7 @@ if __name__ == '__main__':
         from build_pins import get
         c, fid = sys.argv[sys.argv.index('--one') + 1:sys.argv.index('--one') + 3]
         b = get(f'https://drive.google.com/uc?export=download&id={fid}')
-        make_print(b, os.path.join(OUT, c + '.png'), load_model())
+        make_print(b, os.path.join(OUT, c + '.png'), None if Image_w(b) >= W else load_model())
         open(os.path.join(OUT, c + '.sha'), 'w').write(sha(b))  # publish step records it in src.json
     elif '--test' in sys.argv:
         make_print(open(sys.argv[sys.argv.index('--test') + 1], 'rb').read(), os.path.join(OUT, 'test.png'), load_model())
