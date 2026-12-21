@@ -8,7 +8,7 @@ Each Short is uploaded private with publishAt = the next free hourly slot 16:00-
 Auth: secret YT_AUTH = base64 JSON {client_id, client_secret, refresh_token} (YouTube upload permission of the channel).
 Already-posted tees are tracked in yt/posted.json AND by the store link in the channel's video descriptions (no duplicates).
 """
-import base64, datetime as dt, io, json, os, re, subprocess, sys, tempfile, urllib.parse, urllib.request, uuid
+import urllib.error, base64, datetime as dt, io, json, os, re, subprocess, sys, tempfile, urllib.parse, urllib.request, uuid
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build_pins import STORE, drive_files, get, match, store_catalog
 
@@ -132,7 +132,10 @@ def main():
             meta = {'snippet': {'title': f'{tee} 😂 #shorts'[:100], 'description': desc[:4900], 'tags': TAGS, 'categoryId': '22',
                                 'defaultLanguage': 'en', 'defaultAudioLanguage': 'en'},
                     'status': {'privacyStatus': 'private', 'publishAt': when, 'selfDeclaredMadeForKids': False}}
-            v = upload(tok, out, meta)
+            try: v = upload(tok, out, meta)
+            except urllib.error.HTTPError as e:  # e.g. YouTube's daily upload limit (400 uploadLimitExceeded): the rest go next run
+                why = e.read().decode('utf-8', 'replace')
+                print(f'YouTube refused {slug}: HTTP {e.code} {why[:600]}'); print('stopping; the rest upload on a later run'); break
             posted[slug] = {'video_id': v['id'], 'publish_at': when, 'file': name, 'music': tr[1] if tr else None}
             os.makedirs(os.path.dirname(POSTED), exist_ok=True)
             json.dump(posted, open(POSTED, 'w'), indent=1, ensure_ascii=False)
