@@ -1,16 +1,16 @@
 {
- "run_at": "2026-12-21T11:40:02Z",
+ "run_at": "2026-12-21T12:29:22Z",
  "errors": [],
- "store_tees": 134,
+ "store_tees": 140,
  "drive_files": 53,
- "new_pins": [],
- "waiting_for_store": [
-  "mockup__few-more-smart-people.png",
-  "mockup__gangster-forehead-kiss.png",
-  "mockup__girl-version-of-my-dad.png",
-  "mockup__making-plans-canceling-stars.png",
-  "mockup__outside-had-no-choice.png",
-  "mockup__wife-is-my-favorite-problem.png"
+ "new_pins": [
+  "few-more-smart-people",
+  "gangster-forehead-kiss",
+  "girl-version-of-my-dad",
+  "making-plans-canceling-stars",
+  "outside-had-no-choice",
+  "wife-is-my-favorite-problem"
  ],
- "feed_items": 28
+ "waiting_for_store": [],
+ "feed_items": 34
 }
