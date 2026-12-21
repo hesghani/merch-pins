@@ -14,6 +14,7 @@ on:
       dry_run: { description: 'Dry run (render, post nothing, one check)', type: boolean, default: false }
 permissions:
   contents: write
+  actions: write   # to restart itself (below)
 concurrency: { group: ig-poster, cancel-in-progress: false }
 jobs:
   post:
@@ -37,3 +38,9 @@ jobs:
             if ! git diff --cached --quiet; then git commit -qm "ig posted $(date -u +%F_%H%M)" && git pull -q --rebase && git push -q; fi
             sleep 300
           done
+      - name: Still inside the posting window? Start the next long job (GitHub's timers skip runs)
+        if: ${{ inputs.dry_run != true }}
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          h=$(date -u +%H)
+          if [ "$h" -ge 15 ] || [ "$h" -lt 2 ]; then gh workflow run ig.yml -R "$GITHUB_REPOSITORY" -f dry_run=false && echo "next job started"; fi
