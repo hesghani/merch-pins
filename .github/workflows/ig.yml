@@ -1,6 +1,7 @@
 name: Instagram reels
-# One long job each evening: checks every 5 min from its start until 02:00 UTC and posts each due reel (tools/ig_cloud.py:
-# one per check, 40 min apart, slots 16:00-21:00 UTC, overdue ones up to 10 h late). Lives in this PUBLIC repo because
+# One long job each evening: checks every 5 min from 15:50 until 02:00 UTC (started early by the owner's Mayzing run, it waits;
+# a job that hits GitHub's 6 h cap starts the next one itself), and posts each due reel (tools/ig_cloud.py:
+# one per check, 40 min apart, slots 16:00-21:00 UTC, overdue ones up to 30 h late). Lives in this PUBLIC repo because
 # GitHub's timers barely fired on the private pod-ads repo. Several start times: GitHub skips some; extra starts just queue.
 on:
   schedule:
@@ -32,7 +33,10 @@ jobs:
           if [ "${{ inputs.dry_run }}" = "true" ]; then python tools/ig_cloud.py --dry-run; exit 0; fi
           end=$(( $(date +%s) + 340*60 ))
           while [ $(date +%s) -lt $end ]; do
-            h=$(date -u +%H); [ "$h" -ge 2 ] && [ "$h" -lt 15 ] && { echo "outside 15:00-02:00 UTC, done"; break; }
+            h=$((10#$(date -u +%H)))
+            if [ "$h" -ge 2 ] && [ "$h" -lt 5 ]; then echo "outside the day, done"; break; fi
+            if [ "$h" -ge 5 ] && { [ "$h" -lt 15 ] || { [ "$h" -eq 15 ] && [ $((10#$(date -u +%M))) -lt 50 ]; }; }; then  # started early (Mayzing run): wait for 15:50 UTC
+              sleep 300; continue; fi
             python tools/ig_cloud.py || echo "check failed, retrying in 5 min"
             git add ig/posted.json ig/status.txt 2>/dev/null
             if ! git diff --cached --quiet; then git commit -qm "ig posted $(date -u +%F_%H%M)" && git pull -q --rebase && git push -q; fi
@@ -42,5 +46,5 @@ jobs:
         if: ${{ inputs.dry_run != true }}
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          h=$(date -u +%H)
-          if [ "$h" -ge 15 ] || [ "$h" -lt 2 ]; then gh workflow run ig.yml -R "$GITHUB_REPOSITORY" -f dry_run=false && echo "next job started"; fi
+          h=$((10#$(date -u +%H)))
+          if [ "$h" -ge 5 ] || [ "$h" -lt 2 ]; then gh workflow run ig.yml -R "$GITHUB_REPOSITORY" -f dry_run=false && echo "next job started"; fi

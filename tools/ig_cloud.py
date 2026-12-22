@@ -23,7 +23,7 @@ ROOT = os.path.dirname(HERE)
 POSTED, HOLD = os.path.join(ROOT, 'ig', 'posted.json'), os.path.join(ROOT, 'ig', 'HOLD')
 DRY = '--dry-run' in sys.argv
 now = dt.datetime.now(dt.timezone.utc)
-LATE, GAP = 10, 40  # hours a missed slot stays postable; minutes between two reels
+LATE, GAP = 30, 40  # hours a missed slot stays postable (a reel missed at night posts the next evening); minutes between two reels
 
 
 def main():
@@ -39,7 +39,7 @@ def main():
     if last and now - last < dt.timedelta(minutes=GAP):
         print(f'last reel {int((now - last).total_seconds() // 60)} min ago, waiting ({GAP} min gap)'); return
     designs, files = [], drive_files()
-    for day in sorted({(now - dt.timedelta(hours=LATE)).strftime('%Y-%m-%d'), now.strftime('%Y-%m-%d')}):
+    for day in sorted({(now - dt.timedelta(hours=h)).strftime('%Y-%m-%d') for h in range(0, LATE + 1, 6)} | {now.strftime('%Y-%m-%d')}):
         fid = next((f for f, n in files if n == f'_plan__{day}.json'), None)
         if fid: designs += json.loads(get(f'https://drive.google.com/uc?export=download&id={fid}'))['designs']
     if not designs: print('no plan for today'); return
