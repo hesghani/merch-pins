@@ -4,7 +4,9 @@ Same source as the Pinterest job (tools/build_pins.py): each image in the public
 that matches a LIVE tee on winkandgrin.com becomes one 8-second vertical Short (1080x1920; a non-vertical mockup sits on a
 blurred copy of itself, never stretched). Optional same-name .txt in Drive = the caption. Soundtracks: "_music-<theme>-*.mp3" files in Drive,
 matched to the tee by theme word (see pick_track); none = silent.
-Each Short is uploaded private with publishAt = the next free hourly slot 16:00-21:00 UTC (same pattern as the IG queue; every new tee gets a Short).
+Only PER_DAY Shorts go public per UTC day (owner's yes 2026-12-22: from 20 to 22 Dec only the first 3 Shorts of a day got views, later ones 0-6).
+Which ones: the best of today's plan (_plan__DATE.json in Drive): drawings before text-only, then plan order. Tees left over only fill
+slots still free after FILL_FROM. Each Short is uploaded private with publishAt spread over 16:00-21:30 UTC.
 Auth: secret YT_AUTH = base64 JSON {client_id, client_secret, refresh_token} (YouTube upload permission of the channel).
 Already-posted tees are tracked in yt/posted.json AND by the store link in the channel's video descriptions (no duplicates).
 """
@@ -14,7 +16,7 @@ from build_pins import STORE, drive_files, get, match, store_catalog
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 POSTED = os.path.join(ROOT, 'yt', 'posted.json')
-SLOT_HOURS_UTC, MAX_PER_RUN = tuple(range(16, 22)), 20  # same as the IG queue: 6 tees a day, one per hour 16:00-21:00 UTC
+SLOT_HOURS_UTC, PER_DAY, FILL_FROM = tuple(range(16, 22)), 3, '18:30'  # UTC
 TAGS = ['funny shirt', 'graphic tee', 'funny t-shirt', 'gift idea', 'sarcastic shirt', 'winkandgrin']
 
 
@@ -82,16 +84,38 @@ def pick_track(tracks, text):
     return pool[int(hashlib.md5(text.encode()).hexdigest(), 16) % len(pool)]
 
 
-def next_slots(taken, n):
-    d = dt.datetime.now(dt.timezone.utc) + dt.timedelta(minutes=20)  # YouTube needs publishAt in the future; 2 h pushed same-day Shorts to tomorrow
-    day, out = d.date(), []
-    while len(out) < n:
-        for h, mi in [(h, m) for h in SLOT_HOURS_UTC for m in (0, 30)]:  # half-hour slots: a missed day's Shorts catch up fast
-            s = dt.datetime(day.year, day.month, day.day, h, mi, tzinfo=dt.timezone.utc)
-            iso = s.strftime('%Y-%m-%dT%H:%M:%SZ')
-            if s > d and iso not in taken and len(out) < n: out.append(iso)
-        day += dt.timedelta(days=1)
-    return out
+def day_slots(now, taken, n):
+    """n free half-hour slots left today, spread evenly (a full day gives 16:00, 18:00, 20:00). Never books a later day."""
+    first = now + dt.timedelta(minutes=20)  # YouTube needs publishAt in the future
+    free = [s for s in (now.replace(hour=h, minute=m, second=0, microsecond=0) for h in SLOT_HOURS_UTC for m in (0, 30)) if s > first]
+    free = [i for i in (s.strftime('%Y-%m-%dT%H:%M:%SZ') for s in free) if i not in taken]
+    n = min(n, len(free))
+    return [free[i * len(free) // n] for i in range(n)]
+
+
+def plan_order(files):
+    """{campaign: (days, text-only?, place in plan)}: sorts newest plan first, drawings first."""
+    order = {}
+    for fid, name in files:
+        m = re.fullmatch(r'_plan__(\d{4}-\d\d-\d\d)\.json', name)
+        if not m: continue
+        try: designs = json.loads(get(f'https://drive.google.com/uc?export=download&id={fid}'))['designs']
+        except Exception as ex: print(f'{name} not readable: {ex}'); continue
+        for i, d in enumerate(designs):
+            key = (-dt.date.fromisoformat(m[1]).toordinal(), d.get('kind') != 'drawing', i)
+            c = (d.get('campaign') or '').lower()
+            if c: order[c] = min(key, order.get(c, key))
+    return order
+
+
+def pick(todo, order, now, used):
+    """The Shorts to upload now. Before FILL_FROM only today's top PER_DAY (a slot is kept for one that is not live yet)."""
+    camp = lambda t: os.path.splitext(t[1])[0].rsplit('__', 1)[-1].lower()
+    today = -now.date().toordinal()
+    best = sorted((c for c, k in order.items() if k[0] == today), key=order.get)[:PER_DAY]
+    todo = sorted(todo, key=lambda t: order.get(camp(t), (0, True, 0)))
+    if now.strftime('%H:%M') < FILL_FROM: todo = [t for t in todo if camp(t) in best]
+    return todo[:max(0, PER_DAY - used)]
 
 
 def main():
@@ -111,8 +135,11 @@ def main():
         slug = g['slug']
         if slug.lower() in {k.lower() for k in posted} or any(f'winkandgrin.com/{slug}' in d for d in descs): continue
         if slug not in [t[2]['slug'] for t in todo]: todo.append((fid, name, g))
-    todo = todo[:MAX_PER_RUN]
-    slots = next_slots({v['publish_at'] for v in posted.values()}, len(todo))
+    now = dt.datetime.now(dt.timezone.utc)
+    taken = {v['publish_at'] for v in posted.values()}
+    used, waiting = sum(w.startswith(now.strftime('%Y-%m-%d')) for w in taken), len(todo)
+    todo = pick(todo, plan_order(files), now, used)
+    slots = day_slots(now, taken, len(todo))
     with tempfile.TemporaryDirectory() as t:
         for (fid, name, g), when in zip(todo, slots):
             slug, stem = g['slug'], os.path.splitext(name)[0]
@@ -140,7 +167,7 @@ def main():
             os.makedirs(os.path.dirname(POSTED), exist_ok=True)
             json.dump(posted, open(POSTED, 'w'), indent=1, ensure_ascii=False)
             print(f'uploaded {slug} -> https://youtube.com/shorts/{v["id"]} (goes public {when})')
-    print(f'store {len(catalog)} tees | drive {len(files)} files | new shorts {len(todo)}')
+    print(f'store {len(catalog)} tees | drive {len(files)} files | new shorts {len(slots)} | {used} already set for today (max {PER_DAY}) | tees without a Short before this run {waiting}')
 
 
 if __name__ == '__main__':

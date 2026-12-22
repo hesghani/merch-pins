@@ -1,7 +1,7 @@
 name: YouTube Shorts
 on:
   schedule:
-    - cron: '47 */3 * * *'   # every 3 hours (UTC); each Short is scheduled for the next free hourly slot 16:00-21:00 UTC, like IG
+    - cron: '47 */3 * * *'   # every 3 hours (UTC); max 3 Shorts a day, the best of the day's plan (see tools/build_shorts.py)
   workflow_dispatch: {}
   push:
     branches: [main]
