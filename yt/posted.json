@@ -70,5 +70,41 @@
   "publish_at": "2026-12-21T20:00:00Z",
   "file": "mockup__wife-is-my-favorite-problem.png",
   "music": "_music-any-sax.mp3"
+ },
+ "eat-alone-in-a-restaurant": {
+  "video_id": "mlpp-mMnrRs",
+  "publish_at": "2026-12-22T16:00:00Z",
+  "file": "mockup__eat-alone-in-a-restaurant.png",
+  "music": "_music-any-monkeys-kevinmacleod.mp3"
+ },
+ "everyone-is-pretending": {
+  "video_id": "m0cikcvUCNE",
+  "publish_at": "2026-12-22T16:30:00Z",
+  "file": "mockup__everyone-is-pretending.png",
+  "music": "_music-any-sax.mp3"
+ },
+ "mistaken-for-an-adult": {
+  "video_id": "i2ELG3JoLC4",
+  "publish_at": "2026-12-22T17:00:00Z",
+  "file": "mockup__mistaken-for-an-adult.png",
+  "music": "_music-any-monkeys-kevinmacleod.mp3"
+ },
+ "single-nervous-attractive": {
+  "video_id": "ErK4QbIfCiU",
+  "publish_at": "2026-12-22T17:30:00Z",
+  "file": "mockup__single-nervous-attractive.png",
+  "music": "_music-any-monkeys-kevinmacleod.mp3"
+ },
+ "still-young-call-me-baby": {
+  "video_id": "hO8aXl8cq9U",
+  "publish_at": "2026-12-22T18:00:00Z",
+  "file": "mockup__still-young-call-me-baby.png",
+  "music": "_music-any-raccoon.mp3"
+ },
+ "wait-for-me-little-legs": {
+  "video_id": "ktwPHgn31yI",
+  "publish_at": "2026-12-22T18:30:00Z",
+  "file": "mockup__wait-for-me-little-legs.png",
+  "music": "_music-any-raccoon.mp3"
  }
 }
