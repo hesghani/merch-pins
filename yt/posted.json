@@ -106,5 +106,23 @@
   "publish_at": "2026-12-22T18:30:00Z",
   "file": "mockup__wait-for-me-little-legs.png",
   "music": "_music-any-raccoon.mp3"
+ },
+ "cool-aunts-club-cat": {
+  "video_id": "9fExhiTG1Fs",
+  "publish_at": "2026-12-23T16:00:00Z",
+  "file": "mockup__cool-aunts-club-cat.png",
+  "music": "_music-any-raccoon.mp3"
+ },
+ "live-at-work-visit-house": {
+  "video_id": "5lqN9KM5SV4",
+  "publish_at": "2026-12-23T18:00:00Z",
+  "file": "mockup__live-at-work-visit-house.png",
+  "music": "_music-any-raccoon.mp3"
+ },
+ "judge-me-people-i-avoid": {
+  "video_id": "yq1PLZuWhaY",
+  "publish_at": "2026-12-23T20:00:00Z",
+  "file": "mockup__judge-me-people-i-avoid.png",
+  "music": "_music-any-sax.mp3"
  }
 }
