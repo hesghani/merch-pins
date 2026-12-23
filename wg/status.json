@@ -1,16 +1,9 @@
 {
- "run_at": "2026-12-23T10:47:46Z",
+ "run_at": "2026-12-23T18:59:32Z",
  "errors": [],
  "store_tees": 152,
  "drive_files": 93,
- "new_pins": [
-  "angels-dont-exist-explain-me",
-  "are-you-ok-but-im-pretty",
-  "cool-aunts-club-cat",
-  "judge-me-people-i-avoid",
-  "live-at-work-visit-house",
-  "see-me-in-public-its-ai"
- ],
+ "new_pins": [],
  "waiting_for_store": [
   "mockup__wooden-spoon-survivor.png"
  ],
