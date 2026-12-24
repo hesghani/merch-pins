@@ -1,0 +1,35 @@
+name: TikTok
+on:
+  schedule:
+    - cron: '23 10,12,14,15,17,18,19 * * *'   # UTC; several tries because GitHub skips some. Max 3 videos a day (tools/build_tiktok.py)
+  workflow_dispatch:
+    inputs:
+      mode: { description: 'post = schedule today, draft = test with a Buffer draft, dry-run = render only', type: choice, options: [post, draft, dry-run], default: post }
+permissions:
+  contents: write
+concurrency: tiktok   # own group: a third job waiting in repo-writer would cancel the pins job
+jobs:
+  tiktok:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q imageio-ffmpeg
+      - name: Make and schedule TikToks
+        env:
+          BUFFER_API_KEY: '${{ secrets.BUFFER_API_KEY }}'
+          TIKTOK_CHANNEL: '${{ vars.TIKTOK_CHANNEL }}'
+          MODE: '${{ inputs.mode }}'
+        run: |
+          case "$MODE" in draft) a=--draft;; dry-run) a=--dry-run;; *) a=;; esac
+          python tools/build_tiktok.py $a
+      - name: Save what was scheduled
+        if: always()
+        run: |
+          git config user.name "tiktok-bot"; git config user.email "tiktok-bot@users.noreply.github.com"
+          [ -d tt ] && git add tt || true
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          git commit -qm "tiktok $(date -u +%F_%H%M)"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep 5; done; exit 1
