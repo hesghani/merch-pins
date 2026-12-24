@@ -1,0 +1,20 @@
+{
+ "loyalty-is-genuine": {
+  "buffer_id": "6b2d6f9d61e424a9f8b2374f",
+  "publish_at": "2026-12-24T20:00:00Z",
+  "file": "mockup__loyalty-is-genuine.png",
+  "music": "_music-any-sax.mp3"
+ },
+ "not-a-fan-of-forcing-things": {
+  "buffer_id": "6b2d6faa17c09749fe15be66",
+  "publish_at": "2026-12-24T20:30:00Z",
+  "file": "mockup__not-a-fan-of-forcing-things.png",
+  "music": "_music-any-sax.mp3"
+ },
+ "cool-aunts-club-cat": {
+  "buffer_id": "6b2d6fb5bc1a406ff0ba67c9",
+  "publish_at": "2026-12-24T21:00:00Z",
+  "file": "mockup__cool-aunts-club-cat.png",
+  "music": "_music-any-raccoon.mp3"
+ }
+}
