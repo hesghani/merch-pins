@@ -57,7 +57,7 @@ def in_buffer(org, ch):
     """Posts Buffer holds for this channel from the last 14 days (older ones are in tt/posted.json). Free plan = 1,000 requests a month."""
     since = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=14)).strftime('%Y-%m-%dT%H:%M:%SZ')
     q = '''query($o: OrganizationId!, $c: [ChannelId!], $after: String, $since: DateTime) { posts(first: 50, after: $after, input: {organizationId: $o,
-        filter: {channelIds: $c, startDate: $since, status: [scheduled, sending, sent, error]}}) { edges { node { text dueAt status error { message } } }
+        filter: {channelIds: $c, dueAt: {start: $since}, status: [scheduled, sending, sent, error]}}) { edges { node { text dueAt status error { message } } }
         pageInfo { hasNextPage endCursor } } }'''
     out, after = [], None
     for _ in range(20):
