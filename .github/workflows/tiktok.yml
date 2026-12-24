@@ -4,7 +4,7 @@ on:
     - cron: '23 10,12,14,15,17,18,19 * * *'   # UTC; several tries because GitHub skips some. Max 3 videos a day (tools/build_tiktok.py)
   workflow_dispatch:
     inputs:
-      mode: { description: 'post = schedule today, draft = test with a Buffer draft, dry-run = render only', type: choice, options: [post, draft, dry-run], default: post }
+      mode: { description: 'post = schedule today, draft = test with a Buffer draft, dry-run = render only', type: choice, options: [post, draft, dry-run, check], default: post }
 permissions:
   contents: write
 concurrency: tiktok   # own group: a third job waiting in repo-writer would cancel the pins job
@@ -23,7 +23,7 @@ jobs:
           TIKTOK_CHANNEL: '${{ vars.TIKTOK_CHANNEL }}'
           MODE: '${{ inputs.mode }}'
         run: |
-          case "$MODE" in draft) a=--draft;; dry-run) a=--dry-run;; *) a=;; esac
+          case "$MODE" in draft) a=--draft;; dry-run) a=--dry-run;; check) a=--check;; *) a=;; esac
           python tools/build_tiktok.py $a
       - name: Save what was scheduled
         if: always()

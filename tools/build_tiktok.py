@@ -10,6 +10,7 @@ More than one TikTok channel in Buffer: set the repository variable TIKTOK_CHANN
 No duplicates: tt/posted.json AND the store link in the captions Buffer already holds. If tt/HOLD exists nothing is posted.
   python3 tools/build_tiktok.py            # schedule today's videos
   python3 tools/build_tiktok.py --draft    # one real upload saved as a Buffer DRAFT: tests everything, publishes nothing
+  python3 tools/build_tiktok.py --check    # only test the key and the TikTok connection
   python3 tools/build_tiktok.py --dry-run  # render and show what would be posted; needs no key
 """
 import base64, datetime as dt, json, os, re, sys, tempfile, urllib.error
@@ -91,12 +92,12 @@ def linked(slug, texts):
 
 
 def main():
-    dry, draft = '--dry-run' in sys.argv, '--draft' in sys.argv
+    dry, draft, check = '--dry-run' in sys.argv, '--draft' in sys.argv, '--check' in sys.argv
     if os.path.exists(HOLD) and not dry: print('HOLD: tt/HOLD exists, nothing posted'); return
     if not KEY and not dry: print('NOT CONNECTED: the GitHub secret BUFFER_API_KEY is not set yet'); return
     posted = json.load(open(POSTED)) if os.path.exists(POSTED) else {}
     today = dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%d')
-    if not dry and not draft and sum(v['publish_at'].startswith(today) for v in posted.values()) >= PER_DAY:
+    if not dry and not draft and not check and sum(v['publish_at'].startswith(today) for v in posted.values()) >= PER_DAY:
         print(f'{PER_DAY} TikToks already set for today'); return  # saves Buffer requests
     org = ch = None; held = []
     if KEY:
@@ -105,6 +106,7 @@ def main():
         org, ch = c
         held = in_buffer(org, ch)
         print(f'Buffer OK, TikTok connected, {len(held)} posts there')
+    if check: return
     done, texts = {k.lower() for k in posted}, [p['text'] for p in held]
     catalog, files = store_catalog(), drive_files()
     caps = {os.path.splitext(n)[0]: fid for fid, n in files if n.lower().endswith('.txt')}
