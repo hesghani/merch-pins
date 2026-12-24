@@ -124,5 +124,17 @@
   "publish_at": "2026-12-23T20:00:00Z",
   "file": "mockup__judge-me-people-i-avoid.png",
   "music": "_music-any-sax.mp3"
+ },
+ "loyalty-is-genuine": {
+  "video_id": "u-d_euiah0I",
+  "publish_at": "2026-12-24T16:00:00Z",
+  "file": "mockup__loyalty-is-genuine.png",
+  "music": "_music-any-sax.mp3"
+ },
+ "not-a-fan-of-forcing-things": {
+  "video_id": "lkYXdZfV8TI",
+  "publish_at": "2026-12-24T19:00:00Z",
+  "file": "mockup__not-a-fan-of-forcing-things.png",
+  "music": "_music-any-sax.mp3"
  }
 }
