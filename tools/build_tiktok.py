@@ -53,13 +53,14 @@ def channel():
 
 
 def in_buffer(org, ch):
-    """Posts Buffer already holds for this channel (scheduled, sent or failed)."""
-    q = '''query($o: OrganizationId!, $c: [ChannelId!], $after: String) { posts(first: 50, after: $after, input: {organizationId: $o,
-        filter: {channelIds: $c, status: [scheduled, sending, sent, error]}}) { edges { node { text dueAt status error { message } } }
+    """Posts Buffer holds for this channel from the last 14 days (older ones are in tt/posted.json). Free plan = 1,000 requests a month."""
+    since = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=14)).strftime('%Y-%m-%dT%H:%M:%SZ')
+    q = '''query($o: OrganizationId!, $c: [ChannelId!], $after: String, $since: DateTime) { posts(first: 50, after: $after, input: {organizationId: $o,
+        filter: {channelIds: $c, startDate: $since, status: [scheduled, sending, sent, error]}}) { edges { node { text dueAt status error { message } } }
         pageInfo { hasNextPage endCursor } } }'''
     out, after = [], None
     for _ in range(20):
-        r = gql(q, o=org, c=[ch], after=after)['posts']
+        r = gql(q, o=org, c=[ch], after=after, since=since)['posts']
         out += [e['node'] for e in r['edges']]
         if not r['pageInfo']['hasNextPage']: break
         after = r['pageInfo']['endCursor']
@@ -93,14 +94,17 @@ def main():
     dry, draft = '--dry-run' in sys.argv, '--draft' in sys.argv
     if os.path.exists(HOLD) and not dry: print('HOLD: tt/HOLD exists, nothing posted'); return
     if not KEY and not dry: print('NOT CONNECTED: the GitHub secret BUFFER_API_KEY is not set yet'); return
+    posted = json.load(open(POSTED)) if os.path.exists(POSTED) else {}
+    today = dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%d')
+    if not dry and not draft and sum(v['publish_at'].startswith(today) for v in posted.values()) >= PER_DAY:
+        print(f'{PER_DAY} TikToks already set for today'); return  # saves Buffer requests
     org = ch = None; held = []
     if KEY:
         c = channel()
         if not c: print('NOT CONNECTED: no TikTok account in Buffer yet'); return
-        (org, ch), held = c, None
+        org, ch = c
         held = in_buffer(org, ch)
         print(f'Buffer OK, TikTok connected, {len(held)} posts there')
-    posted = json.load(open(POSTED)) if os.path.exists(POSTED) else {}
     done, texts = {k.lower() for k in posted}, [p['text'] for p in held]
     catalog, files = store_catalog(), drive_files()
     caps = {os.path.splitext(n)[0]: fid for fid, n in files if n.lower().endswith('.txt')}
