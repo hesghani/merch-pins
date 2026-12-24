@@ -1,12 +1,9 @@
 {
- "run_at": "2026-12-24T08:42:33Z",
+ "run_at": "2026-12-24T10:23:06Z",
  "errors": [],
  "store_tees": 154,
  "drive_files": 100,
- "new_pins": [
-  "loyalty-is-genuine",
-  "not-a-fan-of-forcing-things"
- ],
+ "new_pins": [],
  "waiting_for_store": [
   "mockup__wooden-spoon-survivor.png"
  ],
