@@ -34,5 +34,23 @@
   "publish_at": "2026-12-25T21:00:00Z",
   "file": "mockup__too-picky-lives.jpeg",
   "music": "_music-any-monkeys-kevinmacleod.mp3"
+ },
+ "deer-cam-selfie": {
+  "buffer_id": "6b30059d2b0a87107461500f",
+  "publish_at": "2026-12-26T19:00:00Z",
+  "file": "mockup__deer-cam-selfie.png",
+  "music": "_music-any-raccoon.mp3"
+ },
+ "ducks-and-pickles": {
+  "buffer_id": "6b3005a6e8f6f9c9e768ce09",
+  "publish_at": "2026-12-26T20:00:00Z",
+  "file": "mockup__ducks-and-pickles.png",
+  "music": "_music-any-sax.mp3"
+ },
+ "greenhouse-office": {
+  "buffer_id": "6b3005afb240e18b870ed0a0",
+  "publish_at": "2026-12-26T21:00:00Z",
+  "file": "mockup__greenhouse-office.png",
+  "music": "_music-any-monkeys-kevinmacleod.mp3"
  }
 }
