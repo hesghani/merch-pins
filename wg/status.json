@@ -1,16 +1,9 @@
 {
- "run_at": "2026-12-26T18:22:08Z",
+ "run_at": "2026-12-26T21:50:17Z",
  "errors": [],
  "store_tees": 164,
  "drive_files": 132,
- "new_pins": [
-  "deer-cam-selfie",
-  "ducks-and-pickles",
-  "greenhouse-office",
-  "shy-then-podcast",
-  "texting-calling-in-person",
-  "youre-all-sheep-collie"
- ],
+ "new_pins": [],
  "waiting_for_store": [
   "mockup__wooden-spoon-survivor.png"
  ],
