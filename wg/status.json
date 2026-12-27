@@ -1,15 +1,9 @@
 {
- "run_at": "2026-12-27T10:56:32Z",
+ "run_at": "2026-12-27T13:16:11Z",
  "errors": [],
  "store_tees": 169,
  "drive_files": 151,
- "new_pins": [
-  "age-sounds-serious",
-  "car-storage-problem",
-  "eyelashes-over-opinions",
-  "we-thrift-at-dawn",
-  "weird-owls-group"
- ],
+ "new_pins": [],
  "waiting_for_store": [
   "mockup__bull-terrier-no-feedback.png",
   "mockup__wooden-spoon-survivor.png"
