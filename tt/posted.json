@@ -52,5 +52,23 @@
   "publish_at": "2026-12-26T21:00:00Z",
   "file": "mockup__greenhouse-office.png",
   "music": "_music-any-monkeys-kevinmacleod.mp3"
+ },
+ "we-thrift-at-dawn": {
+  "buffer_id": "6b30eead7b4f623d9261597c",
+  "publish_at": "2026-12-27T16:00:00Z",
+  "file": "mockup__we-thrift-at-dawn.png",
+  "music": "_music-any-monkeys-kevinmacleod.mp3"
+ },
+ "car-storage-problem": {
+  "buffer_id": "6b30eeb6bdeb193644a86084",
+  "publish_at": "2026-12-27T18:00:00Z",
+  "file": "mockup__car-storage-problem.png",
+  "music": "_music-any-raccoon.mp3"
+ },
+ "weird-owls-group": {
+  "buffer_id": "6b30eec1e1a66c0620b5ddc3",
+  "publish_at": "2026-12-27T20:00:00Z",
+  "file": "mockup__weird-owls-group.png",
+  "music": "_music-any-sax.mp3"
  }
 }
