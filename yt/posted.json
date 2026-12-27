@@ -160,5 +160,23 @@
   "publish_at": "2026-12-25T21:00:00Z",
   "file": "mockup__too-picky-lives.jpeg",
   "music": "_music-any-monkeys-kevinmacleod.mp3"
+ },
+ "eyelashes-over-opinions": {
+  "video_id": "LyRXmiWFY_I",
+  "publish_at": "2026-12-27T20:30:00Z",
+  "file": "mockup__eyelashes-over-opinions.png",
+  "music": "_music-any-monkeys-kevinmacleod.mp3"
+ },
+ "age-sounds-serious": {
+  "video_id": "imLswN3hsdY",
+  "publish_at": "2026-12-27T21:00:00Z",
+  "file": "mockup__age-sounds-serious.png",
+  "music": "_music-any-monkeys-kevinmacleod.mp3"
+ },
+ "youre-all-sheep-collie": {
+  "video_id": "De7AnKwCLUw",
+  "publish_at": "2026-12-27T21:30:00Z",
+  "file": "mockup__youre-all-sheep-collie.png",
+  "music": "_music-any-monkeys-kevinmacleod.mp3"
  }
 }
