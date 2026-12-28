@@ -1,17 +1,9 @@
 {
- "run_at": "2026-12-28T10:17:22Z",
+ "run_at": "2026-12-28T11:29:42Z",
  "errors": [],
  "store_tees": 176,
  "drive_files": 170,
- "new_pins": [
-  "bull-terrier-no-feedback",
-  "dont-touch-me-please-cat",
-  "hating-me-wont-make-you-pretty",
-  "it-is-what-it-is-skull-smiley",
-  "off-to-ski-daddle-goose",
-  "out-of-town-does",
-  "we-pipette-at-dawn"
- ],
+ "new_pins": [],
  "waiting_for_store": [
   "mockup__wooden-spoon-survivor.png"
  ],
