@@ -70,5 +70,23 @@
   "publish_at": "2026-12-27T20:00:00Z",
   "file": "mockup__weird-owls-group.png",
   "music": "_music-any-sax.mp3"
+ },
+ "we-pipette-at-dawn": {
+  "buffer_id": "6b32370df9cc51f51ecd5ebe",
+  "publish_at": "2026-12-28T16:00:00Z",
+  "file": "mockup__we-pipette-at-dawn.png",
+  "music": "_music-any-monkeys-kevinmacleod.mp3"
+ },
+ "it-is-what-it-is-skull-smiley": {
+  "buffer_id": "6b32371bf9cc51f51ecd6520",
+  "publish_at": "2026-12-28T18:00:00Z",
+  "file": "mockup__it-is-what-it-is-skull-smiley.png",
+  "music": "_music-any-raccoon.mp3"
+ },
+ "dont-touch-me-please-cat": {
+  "buffer_id": "6b323729292e10551fcfd03d",
+  "publish_at": "2026-12-28T20:00:00Z",
+  "file": "mockup__dont-touch-me-please-cat.png",
+  "music": "_music-any-sax.mp3"
  }
 }
