@@ -88,5 +88,23 @@
   "publish_at": "2026-12-28T20:00:00Z",
   "file": "mockup__dont-touch-me-please-cat.png",
   "music": "_music-any-sax.mp3"
+ },
+ "heart-hands-bat": {
+  "buffer_id": "6b340eb4816c717eb7470d1d",
+  "publish_at": "2026-12-29T20:30:00Z",
+  "file": "mockup__heart-hands-bat.png",
+  "music": "_music-any-raccoon.mp3"
+ },
+ "hereby-declare-thee-chopped": {
+  "buffer_id": "6b340ec18c7ad6599febd942",
+  "publish_at": "2026-12-29T21:00:00Z",
+  "file": "mockup__hereby-declare-thee-chopped.png",
+  "music": "_music-any-sax.mp3"
+ },
+ "shhh-no-one-cares-skull": {
+  "buffer_id": "6b340ecfee76f8b08e1dd378",
+  "publish_at": "2026-12-29T21:30:00Z",
+  "file": "mockup__shhh-no-one-cares-skull.png",
+  "music": "_music-any-sax.mp3"
  }
 }
