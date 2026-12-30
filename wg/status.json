@@ -1,16 +1,9 @@
 {
- "run_at": "2026-12-30T16:55:52Z",
+ "run_at": "2026-12-30T16:59:56Z",
  "errors": [],
  "store_tees": 189,
  "drive_files": 208,
- "new_pins": [
-  "broke-scarier-than-single",
-  "german-shorthaired-pointer",
-  "never-forget-greek-architecture",
-  "protect-our-national-parks",
-  "talk-twice-before-i-think",
-  "they-missed-one-salem"
- ],
+ "new_pins": [],
  "waiting_for_store": [
   "mockup__wooden-spoon-survivor.png"
  ],
