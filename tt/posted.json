@@ -106,5 +106,23 @@
   "publish_at": "2026-12-29T21:30:00Z",
   "file": "mockup__shhh-no-one-cares-skull.png",
   "music": "_music-any-sax.mp3"
+ },
+ "protect-our-national-parks": {
+  "buffer_id": "6b353745897ea290669a8aa7",
+  "publish_at": "2026-12-30T17:30:00Z",
+  "file": "mockup__protect-our-national-parks.png",
+  "music": "_music-any-monkeys-kevinmacleod.mp3"
+ },
+ "german-shorthaired-pointer": {
+  "buffer_id": "6b353751bb0f54f22d6592fc",
+  "publish_at": "2026-12-30T19:00:00Z",
+  "file": "mockup__german-shorthaired-pointer.png",
+  "music": "_music-any-sax.mp3"
+ },
+ "never-forget-greek-architecture": {
+  "buffer_id": "6b35375d2d966fc1e3b6dae9",
+  "publish_at": "2026-12-30T20:30:00Z",
+  "file": "mockup__never-forget-greek-architecture.png",
+  "music": "_music-any-raccoon.mp3"
  }
 }
