@@ -1,15 +1,9 @@
 {
- "run_at": "2026-12-31T07:18:56Z",
+ "run_at": "2026-12-31T17:12:29Z",
  "errors": [],
  "store_tees": 194,
  "drive_files": 224,
- "new_pins": [
-  "enjoy-my-presence-gamer",
-  "grindin-so-i-can-disappear",
-  "im-at-a-point",
-  "lifes-too-short-hold-grudges",
-  "too-young-to-be-this-old"
- ],
+ "new_pins": [],
  "waiting_for_store": [
   "mockup__wooden-spoon-survivor.png"
  ],
