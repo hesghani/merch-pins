@@ -142,5 +142,23 @@
   "publish_at": "2026-12-31T20:00:00Z",
   "file": "mockup__too-young-to-be-this-old.png",
   "music": "_music-any-monkeys-kevinmacleod.mp3"
+ },
+ "born-baby-girl-big-dog": {
+  "buffer_id": "6b37d1ec85d68a419c48aeaf",
+  "publish_at": "2027-01-01T17:00:00Z",
+  "file": "mockup__born-baby-girl-big-dog.png",
+  "music": "_music-any-sax.mp3"
+ },
+ "i-bee-leaf-in-you": {
+  "buffer_id": "6b37d1fa5491fab3503a2e91",
+  "publish_at": "2027-01-01T18:30:00Z",
+  "file": "mockup__i-bee-leaf-in-you.png",
+  "music": "_music-any-sax.mp3"
+ },
+ "both-wanted-princess-treatment": {
+  "buffer_id": "6b37d2085871fb99d57f497c",
+  "publish_at": "2027-01-01T20:00:00Z",
+  "file": "mockup__both-wanted-princess-treatment.png",
+  "music": "_music-any-sax.mp3"
  }
 }
