@@ -160,5 +160,23 @@
   "publish_at": "2027-01-01T20:00:00Z",
   "file": "mockup__both-wanted-princess-treatment.png",
   "music": "_music-any-sax.mp3"
+ },
+ "gator-howling-moon": {
+  "buffer_id": "6b38f27f7dc5efb273cdda34",
+  "publish_at": "2027-01-02T16:00:00Z",
+  "file": "mockup__gator-howling-moon.png",
+  "music": "_music-any-monkeys-kevinmacleod.mp3"
+ },
+ "attack-of-the-maine-coon": {
+  "buffer_id": "6b38f28b85d68a419cc82c1f",
+  "publish_at": "2027-01-02T18:00:00Z",
+  "file": "mockup__attack-of-the-maine-coon.png",
+  "music": "_music-any-sax.mp3"
+ },
+ "good-heart-feels-unsafe": {
+  "buffer_id": "6b38f296392b2fb2d3467ecb",
+  "publish_at": "2027-01-02T20:00:00Z",
+  "file": "mockup__good-heart-feels-unsafe.png",
+  "music": "_music-any-sax.mp3"
  }
 }
